@@ -101,14 +101,17 @@ def change_project_status(
     req: schemas.StatusChangeRequest,
     db: Session = Depends(get_db),
 ):
-    project = crud.change_project_status(
-        db,
-        project_id=project_id,
-        to_status=req.to_status,
-        operator=req.operator,
-        reason=req.reason,
-        remarks=req.remarks,
-    )
+    try:
+        project = crud.change_project_status(
+            db,
+            project_id=project_id,
+            to_status=req.to_status,
+            operator=req.operator,
+            reason=req.reason,
+            remarks=req.remarks,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
     if not project:
         raise HTTPException(status_code=404, detail="项目不存在")
     return project

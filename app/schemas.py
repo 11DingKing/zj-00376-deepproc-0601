@@ -178,7 +178,6 @@ class ProjectCreate(ProjectBase):
 class ProjectUpdate(BaseModel):
     name: Optional[str] = None
     project_code: Optional[str] = None
-    status: Optional[ProjectStatus] = None
     investment_direction: Optional[str] = None
     planned_investment_10k: Optional[float] = None
     expected_annual_capacity_tonnes: Optional[float] = None
@@ -227,7 +226,7 @@ class Project(ProjectBase):
 class StatusChangeRequest(BaseModel):
     to_status: ProjectStatus
     operator: Optional[str] = None
-    reason: Optional[str] = None
+    reason: str = Field(..., min_length=1, description="状态变更原因，退回时必填")
     remarks: Optional[str] = None
 
 

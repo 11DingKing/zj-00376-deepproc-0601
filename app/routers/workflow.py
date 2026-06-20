@@ -14,6 +14,11 @@ def create_intent(intent_in: schemas.CooperationIntentCreate, db: Session = Depe
     project = crud.get_project(db, project_id=intent_in.project_id)
     if not project:
         raise HTTPException(status_code=404, detail="项目不存在")
+    if project.status != ProjectStatus.ATTRACTING_INVESTMENT:
+        raise HTTPException(
+            status_code=409,
+            detail=f"当前项目状态为「{project.status.value}」，只有「招商中」的项目才能提交合作意向",
+        )
     submitter = crud.get_entity(db, entity_id=intent_in.submitter_id)
     if not submitter:
         raise HTTPException(status_code=404, detail="提交方主体不存在")
@@ -130,8 +135,11 @@ def approve_project(
         raise HTTPException(status_code=404, detail="项目不存在")
     if project.approval:
         raise HTTPException(status_code=400, detail="该项目已立项，不可重复操作")
-    if project.status in [ProjectStatus.COMMISSIONED]:
-        raise HTTPException(status_code=400, detail="当前状态不允许立项操作")
+    if project.status != ProjectStatus.NEGOTIATING:
+        raise HTTPException(
+            status_code=409,
+            detail=f"当前项目状态为「{project.status.value}」，只有「洽谈中」的项目才能立项",
+        )
     result = crud.approve_project(db, project_id=project_id, approval_in=approval_in)
     if not result:
         raise HTTPException(status_code=400, detail="立项失败")
@@ -178,6 +186,11 @@ def create_milestone(
     project = crud.get_project(db, project_id=project_id)
     if not project:
         raise HTTPException(status_code=404, detail="项目不存在")
+    if project.status not in (ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION):
+        raise HTTPException(
+            status_code=409,
+            detail=f"当前项目状态为「{project.status.value}」，只有「已立项」或「建设中」的项目才能新增里程碑",
+        )
     payload = schemas.ProjectMilestoneCreate(
         project_id=project_id, **m_in.model_dump()
     )
@@ -194,7 +207,10 @@ def update_milestone(
     m_in: schemas.ProjectMilestoneUpdate,
     db: Session = Depends(get_db),
 ):
-    updated = crud.update_milestone(db, milestone_id=milestone_id, obj_in=m_in)
+    try:
+        updated = crud.update_milestone(db, milestone_id=milestone_id, obj_in=m_in)
+    except ValueError as e:
+        raise HTTPException(status_code=409, detail=str(e))
     if not updated:
         raise HTTPException(status_code=404, detail="里程碑不存在")
     return updated

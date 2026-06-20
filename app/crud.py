@@ -11,6 +11,59 @@ from .enums import (
     MilestoneType,
 )
 
+STATUS_ORDER = [
+    ProjectStatus.ATTRACTING_INVESTMENT,
+    ProjectStatus.NEGOTIATING,
+    ProjectStatus.ESTABLISHED,
+    ProjectStatus.UNDER_CONSTRUCTION,
+    ProjectStatus.COMMISSIONED,
+]
+
+FORWARD_TRANSITIONS = {
+    (ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING),
+    (ProjectStatus.NEGOTIATING, ProjectStatus.ESTABLISHED),
+    (ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION),
+    (ProjectStatus.UNDER_CONSTRUCTION, ProjectStatus.COMMISSIONED),
+}
+
+ROLLBACK_TRANSITIONS = {
+    (ProjectStatus.NEGOTIATING, ProjectStatus.ATTRACTING_INVESTMENT),
+    (ProjectStatus.ESTABLISHED, ProjectStatus.NEGOTIATING),
+    (ProjectStatus.UNDER_CONSTRUCTION, ProjectStatus.ESTABLISHED),
+    (ProjectStatus.COMMISSIONED, ProjectStatus.UNDER_CONSTRUCTION),
+}
+
+
+def validate_status_transition(
+    from_status: ProjectStatus,
+    to_status: ProjectStatus,
+    reason: Optional[str] = None,
+):
+    if from_status == to_status:
+        raise ValueError(f"项目已是「{to_status.value}」状态，无需变更")
+
+    if (from_status, to_status) in FORWARD_TRANSITIONS:
+        return
+
+    if (from_status, to_status) in ROLLBACK_TRANSITIONS:
+        if not reason or not reason.strip():
+            raise ValueError(
+                f"不允许从「{from_status.value}」退回到「{to_status.value}」，必须填写退回原因"
+            )
+        return
+
+    from_idx = STATUS_ORDER.index(from_status)
+    to_idx = STATUS_ORDER.index(to_status)
+    if to_idx > from_idx:
+        skipped = [s.value for s in STATUS_ORDER[from_idx + 1 : to_idx]]
+        raise ValueError(
+            f"不允许从「{from_status.value}」跳到「{to_status.value}」，"
+            f"需依次经过：{' → '.join(skipped)}"
+        )
+    raise ValueError(
+        f"不允许从「{from_status.value}」变更为「{to_status.value}」"
+    )
+
 
 def get_entity(db: Session, entity_id: int):
     return (
@@ -194,6 +247,7 @@ def update_project(db: Session, project_id: int, obj_in: schemas.ProjectUpdate):
     if not db_project:
         return None
     update_data = obj_in.model_dump(exclude_unset=True)
+    update_data.pop("status", None)
     for field, value in update_data.items():
         setattr(db_project, field, value)
     db.commit()
@@ -221,6 +275,7 @@ def change_project_status(
     if not db_project:
         return None
     from_status = db_project.status
+    validate_status_transition(from_status, to_status, reason=reason)
     db_project.status = to_status
     log = models.ProjectStatusLog(
         project_id=project_id,
@@ -352,6 +407,8 @@ def approve_project(
         return None
     if project.approval:
         return None
+    if project.status != ProjectStatus.NEGOTIATING:
+        return None
 
     milestones_data = [m.model_dump() for m in approval_in.milestones]
     approval_data = approval_in.model_dump(
@@ -440,6 +497,36 @@ def update_milestone(
     db_m = get_milestone(db, milestone_id)
     if not db_m:
         return None
+
+    new_status = obj_in.status
+    if new_status == MilestoneStatus.COMPLETED and db_m.status != MilestoneStatus.IN_PROGRESS:
+        raise ValueError("里程碑必须先标记为「进行中」，才能完成")
+
+    if new_status == MilestoneStatus.IN_PROGRESS and db_m.status not in (
+        MilestoneStatus.NOT_STARTED,
+        MilestoneStatus.DELAYED,
+    ):
+        if db_m.status != MilestoneStatus.IN_PROGRESS:
+            raise ValueError(f"里程碑当前为「{db_m.status.value}」，不可标记为「进行中」")
+
+    if new_status == MilestoneStatus.NOT_STARTED:
+        raise ValueError("不允许将里程碑退回到「未启动」状态")
+
+    all_before = (
+        db.query(models.ProjectMilestone)
+        .filter(
+            models.ProjectMilestone.project_id == db_m.project_id,
+            models.ProjectMilestone.sequence < db_m.sequence,
+        )
+        .all()
+    )
+    if new_status in (MilestoneStatus.IN_PROGRESS, MilestoneStatus.COMPLETED):
+        for prev in all_before:
+            if prev.status != MilestoneStatus.COMPLETED:
+                raise ValueError(
+                    f"前置里程碑「{prev.name}」尚未完成，不可推进当前里程碑"
+                )
+
     update_data = obj_in.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(db_m, field, value)
@@ -448,14 +535,17 @@ def update_milestone(
 
     project_id = db_m.project_id
     all_milestones = list_milestones(db, project_id)
+    project = get_project(db, project_id)
+    if not project:
+        return db_m
+
     if all_milestones:
         last_m = max(all_milestones, key=lambda m: m.sequence)
         if (
             last_m.milestone_type == MilestoneType.OFFICIAL_PRODUCTION
             and last_m.status == MilestoneStatus.COMPLETED
         ):
-            project = get_project(db, project_id)
-            if project and project.status != ProjectStatus.COMMISSIONED:
+            if project.status == ProjectStatus.UNDER_CONSTRUCTION:
                 old_status = project.status
                 project.status = ProjectStatus.COMMISSIONED
                 db.add(
@@ -467,9 +557,9 @@ def update_milestone(
                     )
                 )
                 db.commit()
+
         if any(m.status == MilestoneStatus.IN_PROGRESS for m in all_milestones):
-            project = get_project(db, project_id)
-            if project and project.status == ProjectStatus.ESTABLISHED:
+            if project.status == ProjectStatus.ESTABLISHED:
                 old_status = project.status
                 project.status = ProjectStatus.UNDER_CONSTRUCTION
                 db.add(
@@ -481,6 +571,7 @@ def update_milestone(
                     )
                 )
                 db.commit()
+
     return db_m
 
 
