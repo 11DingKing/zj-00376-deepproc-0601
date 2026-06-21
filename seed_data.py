@@ -27,88 +27,93 @@ def seed_all():
     try:
         print("🌱 开始植入示例数据 ...")
 
-        parks = [
-            models.IndustrialPark(
-                name="广西凭祥沿边临港产业园",
-                park_type=ParkType.BORDER_PORT,
-                city="崇左市",
-                district="凭祥市",
-                total_area_km2=15.8,
-                developed_area_km2=8.2,
-                pillar_industries="水果加工、跨境物流、东盟特色产品加工",
-                preferential_policies="享受西部大开发、自贸试验区、边合区多重叠加政策；企业所得税减按9%征收；进口设备免税",
-                infrastructure="已实现七通一平；配套冷链物流园、专用码头、标准厂房12万㎡",
-                contact_person="李建明",
-                contact_phone="0771-8520001",
-                address="广西凭祥市南山工业园",
-                description="面向东盟的水果进口加工核心园区，年进口水果吞吐量200万吨",
-            ),
-            models.IndustrialPark(
-                name="钦防协作园（防城港片区）",
-                park_type=ParkType.QINFANG_COLLABORATION,
-                city="防城港市",
-                district="港口区",
-                total_area_km2=22.5,
-                developed_area_km2=13.6,
-                pillar_industries="食品深加工、冷链仓储、港口物流",
-                preferential_policies="北部湾经济区优惠政策；工业用地基准价优惠30%；固投补贴最高200万元",
-                infrastructure="毗邻防城港保税港；自有万吨级冷链专用泊位；标准化厂房20万㎡",
-                contact_person="黄涛",
-                contact_phone="0770-2880088",
-                address="广西防城港市港口区企沙工业区",
-                description="钦州-防城港一体化发展平台，重点布局水果精深加工及出口基地",
-            ),
-            models.IndustrialPark(
-                name="中国（广西）自由贸易试验区南宁片区",
-                park_type=ParkType.FREE_TRADE,
-                city="南宁市",
-                district="良庆区",
-                total_area_km2=46.8,
-                developed_area_km2=28.0,
-                pillar_industries="跨境电商、食品加工、数字经济、现代金融",
-                preferential_policies="自贸试验区政策；跨境人民币结算便利化；高端人才个税补贴",
-                infrastructure="五象新区核心区；多式联运枢纽；南宁综合保税区联动",
-                contact_person="韦华",
-                contact_phone="0771-4300001",
-                address="广西南宁市良庆区五象大道",
-                description="面向东盟的总部经济和高端加工集聚区",
-            ),
-            models.IndustrialPark(
-                name="东兴边境经济合作区",
-                park_type=ParkType.BORDER_ECONOMIC_COOPERATION,
-                city="防城港市",
-                district="东兴市",
-                total_area_km2=10.2,
-                developed_area_km2=6.5,
-                pillar_industries="边境贸易、水果加工、互市商品落地加工",
-                preferential_policies="边合区政策；互市进口商品免征关税；加工贸易内销选择性征税",
-                infrastructure="中越二桥互联互通；互市贸易区；跨境冷链查验场",
-                contact_person="陈世军",
-                contact_phone="0770-7680001",
-                address="广西防城港市东兴市大坪路",
-                description="中越边境最大的水果落地加工基地",
-            ),
-            models.IndustrialPark(
-                name="广西北海综合保税区",
-                park_type=ParkType.COMPREHENSIVE_BONDED,
-                city="北海市",
-                district="海城区",
-                total_area_km2=8.6,
-                developed_area_km2=5.1,
-                pillar_industries="保税加工、保税物流、跨境电商",
-                preferential_policies="综保区政策；入区退税；区内交易免增值税",
-                infrastructure="保税仓储30万㎡；监管货场；跨境电商分拣中心",
-                contact_person="张海燕",
-                contact_phone="0779-2090001",
-                address="广西北海市海城区工业园区",
-                description="适合果汁出口加工、保税仓分装业务",
-            ),
+        pingxiang_border_port_park = models.IndustrialPark(
+            name="广西凭祥沿边临港产业园",
+            park_type=ParkType.BORDER_PORT,
+            city="崇左市",
+            district="凭祥市",
+            total_area_km2=15.8,
+            developed_area_km2=8.2,
+            pillar_industries="水果加工、跨境物流、东盟特色产品加工",
+            preferential_policies="享受西部大开发、自贸试验区、边合区多重叠加政策；企业所得税减按9%征收；进口设备免税",
+            infrastructure="已实现七通一平；配套冷链物流园、专用码头、标准厂房12万㎡",
+            contact_person="李建明",
+            contact_phone="0771-8520001",
+            address="广西凭祥市南山工业园",
+            description="面向东盟的水果进口加工核心园区，年进口水果吞吐量200万吨",
+        )
+        qinfang_collab_park = models.IndustrialPark(
+            name="钦防协作园（防城港片区）",
+            park_type=ParkType.QINFANG_COLLABORATION,
+            city="防城港市",
+            district="港口区",
+            total_area_km2=22.5,
+            developed_area_km2=13.6,
+            pillar_industries="食品深加工、冷链仓储、港口物流",
+            preferential_policies="北部湾经济区优惠政策；工业用地基准价优惠30%；固投补贴最高200万元",
+            infrastructure="毗邻防城港保税港；自有万吨级冷链专用泊位；标准化厂房20万㎡",
+            contact_person="黄涛",
+            contact_phone="0770-2880088",
+            address="广西防城港市港口区企沙工业区",
+            description="钦州-防城港一体化发展平台，重点布局水果精深加工及出口基地",
+        )
+        nanning_ftz_park = models.IndustrialPark(
+            name="中国（广西）自由贸易试验区南宁片区",
+            park_type=ParkType.FREE_TRADE,
+            city="南宁市",
+            district="良庆区",
+            total_area_km2=46.8,
+            developed_area_km2=28.0,
+            pillar_industries="跨境电商、食品加工、数字经济、现代金融",
+            preferential_policies="自贸试验区政策；跨境人民币结算便利化；高端人才个税补贴",
+            infrastructure="五象新区核心区；多式联运枢纽；南宁综合保税区联动",
+            contact_person="韦华",
+            contact_phone="0771-4300001",
+            address="广西南宁市良庆区五象大道",
+            description="面向东盟的总部经济和高端加工集聚区",
+        )
+        dongxing_border_eco_park = models.IndustrialPark(
+            name="东兴边境经济合作区",
+            park_type=ParkType.BORDER_ECONOMIC_COOPERATION,
+            city="防城港市",
+            district="东兴市",
+            total_area_km2=10.2,
+            developed_area_km2=6.5,
+            pillar_industries="边境贸易、水果加工、互市商品落地加工",
+            preferential_policies="边合区政策；互市进口商品免征关税；加工贸易内销选择性征税",
+            infrastructure="中越二桥互联互通；互市贸易区；跨境冷链查验场",
+            contact_person="陈世军",
+            contact_phone="0770-7680001",
+            address="广西防城港市东兴市大坪路",
+            description="中越边境最大的水果落地加工基地",
+        )
+        beihai_comprehensive_bonded_park = models.IndustrialPark(
+            name="广西北海综合保税区",
+            park_type=ParkType.COMPREHENSIVE_BONDED,
+            city="北海市",
+            district="海城区",
+            total_area_km2=8.6,
+            developed_area_km2=5.1,
+            pillar_industries="保税加工、保税物流、跨境电商",
+            preferential_policies="综保区政策；入区退税；区内交易免增值税",
+            infrastructure="保税仓储30万㎡；监管货场；跨境电商分拣中心",
+            contact_person="张海燕",
+            contact_phone="0779-2090001",
+            address="广西北海市海城区工业园区",
+            description="适合果汁出口加工、保税仓分装业务",
+        )
+        all_parks = [
+            pingxiang_border_port_park,
+            qinfang_collab_park,
+            nanning_ftz_park,
+            dongxing_border_eco_park,
+            beihai_comprehensive_bonded_park,
         ]
-        db.add_all(parks)
+        db.add_all(all_parks)
         db.flush()
-        print(f"  ✔ 园区 {len(parks)} 个")
+        print(f"  ✔ 园区 {len(all_parks)} 个")
 
-        thai_coconut = models.Entity(
+        thai_rachada_coconut = models.Entity(
             name="泰国甲米拉差达椰子制品有限公司",
             region=Region.ASSOCIATION_SOUTH_EAST_ASIAN_NATIONS,
             country_or_province="泰国",
@@ -131,7 +136,7 @@ def seed_all():
                 ),
             ],
         )
-        thai_juice = models.Entity(
+        thai_siam_juice = models.Entity(
             name="泰国暹罗热带果汁股份有限公司",
             region=Region.ASSOCIATION_SOUTH_EAST_ASIAN_NATIONS,
             country_or_province="泰国",
@@ -170,7 +175,7 @@ def seed_all():
                 ),
             ],
         )
-        malaysia_durian = models.Entity(
+        malaysia_musang_king = models.Entity(
             name="马来西亚猫山王农业科技集团",
             region=Region.ASSOCIATION_SOUTH_EAST_ASIAN_NATIONS,
             country_or_province="马来西亚",
@@ -201,7 +206,7 @@ def seed_all():
                 ),
             ],
         )
-        vietnam_dragon = models.Entity(
+        vietnam_binhphuoc_dragon = models.Entity(
             name="越南平福火龙果联合合作社",
             region=Region.ASSOCIATION_SOUTH_EAST_ASIAN_NATIONS,
             country_or_province="越南",
@@ -224,7 +229,7 @@ def seed_all():
                 ),
             ],
         )
-        indonesia_jackfruit = models.Entity(
+        indonesia_jackfruit_food = models.Entity(
             name="印尼波罗蜜食品加工有限公司",
             region=Region.ASSOCIATION_SOUTH_EAST_ASIAN_NATIONS,
             country_or_province="印度尼西亚",
@@ -247,7 +252,7 @@ def seed_all():
                 ),
             ],
         )
-        gx_nongken = models.Entity(
+        guangxi_nongken = models.Entity(
             name="广西农垦集团食品加工有限公司",
             region=Region.GUANGXI,
             country_or_province="广西壮族自治区",
@@ -286,7 +291,7 @@ def seed_all():
                 ),
             ],
         )
-        gx_huayin = models.Entity(
+        guangxi_huayin = models.Entity(
             name="广西华银水果深加工有限公司",
             region=Region.GUANGXI,
             country_or_province="广西壮族自治区",
@@ -317,7 +322,7 @@ def seed_all():
                 ),
             ],
         )
-        gx_beibuwan = models.Entity(
+        beibuwan_cold_chain = models.Entity(
             name="北部湾冷链食品股份有限公司",
             region=Region.GUANGXI,
             country_or_province="广西壮族自治区",
@@ -348,18 +353,23 @@ def seed_all():
                 ),
             ],
         )
-        entities = [
-            thai_coconut, thai_juice, malaysia_durian,
-            vietnam_dragon, indonesia_jackfruit,
-            gx_nongken, gx_huayin, gx_beibuwan,
+        all_entities = [
+            thai_rachada_coconut,
+            thai_siam_juice,
+            malaysia_musang_king,
+            vietnam_binhphuoc_dragon,
+            indonesia_jackfruit_food,
+            guangxi_nongken,
+            guangxi_huayin,
+            beibuwan_cold_chain,
         ]
-        db.add_all(entities)
+        db.add_all(all_entities)
         db.flush()
-        print(f"  ✔ 合作主体 {len(entities)} 个（东盟5家，广西3家）")
+        print(f"  ✔ 合作主体 {len(all_entities)} 个（东盟5家，广西3家）")
 
         today = date.today()
 
-        p1 = models.Project(
+        cn_th_coconut_phase1 = models.Project(
             name="中泰椰子深加工产业园（一期）",
             project_code="FGX-2025-C001",
             status=ProjectStatus.NEGOTIATING,
@@ -374,8 +384,8 @@ def seed_all():
             expected_output_value_10k=168000.0,
             expected_jobs=860,
             construction_cycle_months=18,
-            park_id=parks[0].id,
-            initiator_id=thai_coconut.id,
+            park_id=pingxiang_border_port_park.id,
+            initiator_id=thai_rachada_coconut.id,
             background="国内椰子市场年增长率15%，原料高度依赖东南亚进口。RCEP生效后中泰水果零关税将进一步释放产能。",
             market_analysis="预计项目达产后，年均营收16.8亿元，毛利3.6亿元，投资回收期5.6年。",
             cooperation_modes="合资经营（泰方51%/中方49%），泰方供应原料+配方+品牌授权，中方负责土地、厂房、国内渠道。",
@@ -393,7 +403,7 @@ def seed_all():
             ],
         )
 
-        p2 = models.Project(
+        asean_juice_supply_base = models.Project(
             name="东盟热带水果果汁对华供应及分装基地",
             project_code="FGX-2025-J002",
             status=ProjectStatus.NEGOTIATING,
@@ -408,8 +418,8 @@ def seed_all():
             expected_output_value_10k=125000.0,
             expected_jobs=620,
             construction_cycle_months=15,
-            park_id=parks[1].id,
-            initiator_id=thai_juice.id,
+            park_id=qinfang_collab_park.id,
+            initiator_id=thai_siam_juice.id,
             background="RCEP生效后，东盟果汁进入中国关税逐年递减至零。",
             market_analysis="国内NFC果汁市场CAGR 22%，东盟热带风味差异化明显。",
             cooperation_modes="合作经营 / 品牌授权；泰方提供原料+技术，中方负责分装与渠道。",
@@ -426,7 +436,7 @@ def seed_all():
             ],
         )
 
-        p3 = models.Project(
+        cn_my_musang_king_project = models.Project(
             name="中马猫山王榴莲深加工项目",
             project_code="FGX-2025-D003",
             status=ProjectStatus.ESTABLISHED,
@@ -440,8 +450,8 @@ def seed_all():
             expected_output_value_10k=96000.0,
             expected_jobs=450,
             construction_cycle_months=14,
-            park_id=parks[2].id,
-            initiator_id=malaysia_durian.id,
+            park_id=nanning_ftz_park.id,
+            initiator_id=malaysia_musang_king.id,
             background="猫山王D197在中国高端消费市场需求爆发式增长。",
             market_analysis="达产后年营收9.6亿元，投资回收期4.8年。",
             cooperation_modes="合资经营，合资公司马方持股60%，广西合作方持股40%。",
@@ -456,7 +466,7 @@ def seed_all():
             ],
         )
 
-        p4 = models.Project(
+        vn_dragonfruit_project = models.Project(
             name="越南火龙果深加工及出口基地",
             project_code="FGX-2025-G004",
             status=ProjectStatus.UNDER_CONSTRUCTION,
@@ -470,8 +480,8 @@ def seed_all():
             expected_output_value_10k=78000.0,
             expected_jobs=380,
             construction_cycle_months=12,
-            park_id=parks[3].id,
-            initiator_id=vietnam_dragon.id,
+            park_id=dongxing_border_eco_park.id,
+            initiator_id=vietnam_binhphuoc_dragon.id,
             background="平福省火龙果年产量超80万吨，80%出口中国。",
             market_analysis="茶饮行业对火龙果原浆年需求30万吨以上。",
             cooperation_modes="中方代加工+原料采购包销；越南合作社保障供应。",
@@ -487,7 +497,7 @@ def seed_all():
             ],
         )
 
-        p5 = models.Project(
+        id_jackfruit_project = models.Project(
             name="印尼菠萝蜜进口分装与果干加工项目",
             project_code="FGX-2025-J005",
             status=ProjectStatus.COMMISSIONED,
@@ -500,8 +510,8 @@ def seed_all():
             expected_output_value_10k=46000.0,
             expected_jobs=260,
             construction_cycle_months=10,
-            park_id=parks[4].id,
-            initiator_id=indonesia_jackfruit.id,
+            park_id=beihai_comprehensive_bonded_park.id,
+            initiator_id=indonesia_jackfruit_food.id,
             background="菠萝蜜是印尼五大优势水果之一。",
             market_analysis="项目已于2025年Q1正式投产，一期月均产能4000吨。",
             cooperation_modes="保税加工+国内总代。",
@@ -517,7 +527,7 @@ def seed_all():
             ],
         )
 
-        p6 = models.Project(
+        gx_nongken_upgrade_project = models.Project(
             name="广西农垦热带水果综合加工升级项目",
             project_code="FGX-2025-N006",
             status=ProjectStatus.ATTRACTING_INVESTMENT,
@@ -531,8 +541,8 @@ def seed_all():
             expected_output_value_10k=95000.0,
             expected_jobs=540,
             construction_cycle_months=20,
-            park_id=parks[2].id,
-            initiator_id=gx_nongken.id,
+            park_id=nanning_ftz_park.id,
+            initiator_id=guangxi_nongken.id,
             background="广西本土水果产量3000万吨+，加工率不足20%。",
             market_analysis="面向全国市场，对标三只松鼠/良品铺子代工及自有品牌。",
             cooperation_modes="寻求东盟供应商及技术合作。",
@@ -549,7 +559,7 @@ def seed_all():
             ],
         )
 
-        p7 = models.Project(
+        gx_huayin_beibuwan_joint_park = models.Project(
             name="防城港华银-北部湾冷链联合加工园",
             project_code="FGX-2025-H007",
             status=ProjectStatus.ATTRACTING_INVESTMENT,
@@ -563,8 +573,8 @@ def seed_all():
             expected_output_value_10k=135000.0,
             expected_jobs=720,
             construction_cycle_months=18,
-            park_id=parks[1].id,
-            initiator_id=gx_huayin.id,
+            park_id=qinfang_collab_park.id,
+            initiator_id=guangxi_huayin.id,
             background="RCEP区域内冷链需求年增长18%。",
             market_analysis="日韩市场速冻榴莲、芒果、菠萝蜜年进口额超15亿美元。",
             cooperation_modes="合资；诚招东盟原料供应商参股。",
@@ -580,62 +590,73 @@ def seed_all():
             ],
         )
 
-        projects = [p1, p2, p3, p4, p5, p6, p7]
-        db.add_all(projects)
-        db.flush()
-        print(f"  ✔ 合作项目 {len(projects)} 个（招商中2、洽谈中2、已立项1、建设中1、已投产1）")
-
-        intents = [
-            models.CooperationIntent(
-                project_id=p1.id,
-                submitter_id=gx_beibuwan.id,
-                counterparty_id=thai_coconut.id,
-                status=IntentStatus.IN_DISCUSSION,
-                cooperation_mode="合资经营（51/49）",
-                proposed_investment_10k=85000.0,
-                proposed_capacity_tonnes=200000,
-                cooperation_content="广西北部湾冷链提供土地、厂房、冷链仓储及国内分销网络；泰国拉差达提供原料供应、加工技术、品牌授权。双方成立合资公司，泰方占股51%，中方占股49%。",
-                expected_timeline="2025Q3立项，2025Q4开工，2026Q4试生产，2027Q2正式投产。",
-                requirements="需要凭祥市政府协调500亩用地指标，并给予3年税收返还。",
-                submitter_comments="已实地考察泰国工厂，原料供应稳定，合作意愿强烈。",
-                reviewer="李建明",
-                review_comments="符合园区产业定位，建议进入深度洽谈。",
-                submitted_at=datetime.utcnow() - timedelta(days=40),
-                reviewed_at=datetime.utcnow() - timedelta(days=35),
-            ),
-            models.CooperationIntent(
-                project_id=p2.id,
-                submitter_id=gx_nongken.id,
-                counterparty_id=thai_juice.id,
-                status=IntentStatus.IN_DISCUSSION,
-                cooperation_mode="品牌授权+代工合作",
-                proposed_investment_10k=62000.0,
-                proposed_capacity_tonnes=180000,
-                cooperation_content="广西农垦提供分装工厂与全国经销商渠道，暹罗果汁提供浓缩原料、NFC原液及SIAM TROPICAL品牌授权，按出厂价分成。",
-                expected_timeline="2025年9月签约，12月产线试产。",
-                requirements="品牌使用期5年，年保底采购额不低于2亿元。",
-                submitted_at=datetime.utcnow() - timedelta(days=25),
-                reviewed_at=datetime.utcnow() - timedelta(days=20),
-            ),
-            models.CooperationIntent(
-                project_id=p6.id,
-                submitter_id=malaysia_durian.id,
-                status=IntentStatus.REVIEWING,
-                cooperation_mode="技术合作+原料供应",
-                proposed_investment_10k=15000.0,
-                cooperation_content="猫山王集团向广西农垦输出榴莲深加工技术，同时作为广西农垦海外优质热带水果采购供应商。",
-                expected_timeline="2025Q4签署框架协议。",
-                reviewer="周建国",
-                submitted_at=datetime.utcnow() - timedelta(days=8),
-            ),
+        all_projects = [
+            cn_th_coconut_phase1,
+            asean_juice_supply_base,
+            cn_my_musang_king_project,
+            vn_dragonfruit_project,
+            id_jackfruit_project,
+            gx_nongken_upgrade_project,
+            gx_huayin_beibuwan_joint_park,
         ]
-        db.add_all(intents)
+        db.add_all(all_projects)
         db.flush()
-        print(f"  ✔ 合作意向 {len(intents)} 份（评审中1、洽谈中2）")
+        print(f"  ✔ 合作项目 {len(all_projects)} 个（招商中2、洽谈中2、已立项1、建设中1、已投产1）")
 
-        negotiations = [
+        intent_coconut_jv = models.CooperationIntent(
+            project_id=cn_th_coconut_phase1.id,
+            submitter_id=beibuwan_cold_chain.id,
+            counterparty_id=thai_rachada_coconut.id,
+            status=IntentStatus.IN_DISCUSSION,
+            cooperation_mode="合资经营（51/49）",
+            proposed_investment_10k=85000.0,
+            proposed_capacity_tonnes=200000,
+            cooperation_content="广西北部湾冷链提供土地、厂房、冷链仓储及国内分销网络；泰国拉差达提供原料供应、加工技术、品牌授权。双方成立合资公司，泰方占股51%，中方占股49%。",
+            expected_timeline="2025Q3立项，2025Q4开工，2026Q4试生产，2027Q2正式投产。",
+            requirements="需要凭祥市政府协调500亩用地指标，并给予3年税收返还。",
+            submitter_comments="已实地考察泰国工厂，原料供应稳定，合作意愿强烈。",
+            reviewer="李建明",
+            review_comments="符合园区产业定位，建议进入深度洽谈。",
+            submitted_at=datetime.utcnow() - timedelta(days=40),
+            reviewed_at=datetime.utcnow() - timedelta(days=35),
+        )
+        intent_juice_brand_license = models.CooperationIntent(
+            project_id=asean_juice_supply_base.id,
+            submitter_id=guangxi_nongken.id,
+            counterparty_id=thai_siam_juice.id,
+            status=IntentStatus.IN_DISCUSSION,
+            cooperation_mode="品牌授权+代工合作",
+            proposed_investment_10k=62000.0,
+            proposed_capacity_tonnes=180000,
+            cooperation_content="广西农垦提供分装工厂与全国经销商渠道，暹罗果汁提供浓缩原料、NFC原液及SIAM TROPICAL品牌授权，按出厂价分成。",
+            expected_timeline="2025年9月签约，12月产线试产。",
+            requirements="品牌使用期5年，年保底采购额不低于2亿元。",
+            submitted_at=datetime.utcnow() - timedelta(days=25),
+            reviewed_at=datetime.utcnow() - timedelta(days=20),
+        )
+        intent_durian_tech_coop = models.CooperationIntent(
+            project_id=gx_nongken_upgrade_project.id,
+            submitter_id=malaysia_musang_king.id,
+            status=IntentStatus.REVIEWING,
+            cooperation_mode="技术合作+原料供应",
+            proposed_investment_10k=15000.0,
+            cooperation_content="猫山王集团向广西农垦输出榴莲深加工技术，同时作为广西农垦海外优质热带水果采购供应商。",
+            expected_timeline="2025Q4签署框架协议。",
+            reviewer="周建国",
+            submitted_at=datetime.utcnow() - timedelta(days=8),
+        )
+        all_intents = [
+            intent_coconut_jv,
+            intent_juice_brand_license,
+            intent_durian_tech_coop,
+        ]
+        db.add_all(all_intents)
+        db.flush()
+        print(f"  ✔ 合作意向 {len(all_intents)} 份（评审中1、洽谈中2）")
+
+        all_negotiations = [
             models.NegotiationRecord(
-                intent_id=intents[0].id,
+                intent_id=intent_coconut_jv.id,
                 round=1,
                 title="中泰椰子项目首轮商务洽谈",
                 held_at=datetime.utcnow() - timedelta(days=30),
@@ -650,7 +671,7 @@ def seed_all():
                 minutes_author="黄秘书",
             ),
             models.NegotiationRecord(
-                intent_id=intents[0].id,
+                intent_id=intent_coconut_jv.id,
                 round=2,
                 title="中泰椰子项目第二轮洽谈（含实地考察）",
                 held_at=datetime.utcnow() - timedelta(days=18),
@@ -666,7 +687,7 @@ def seed_all():
                 minutes_author="李秘书",
             ),
             models.NegotiationRecord(
-                intent_id=intents[0].id,
+                intent_id=intent_coconut_jv.id,
                 round=3,
                 title="中泰椰子项目第三轮：合资协议条款确认",
                 held_at=datetime.utcnow() - timedelta(days=5),
@@ -679,7 +700,7 @@ def seed_all():
                 minutes_author="张秘书",
             ),
             models.NegotiationRecord(
-                intent_id=intents[1].id,
+                intent_id=intent_juice_brand_license.id,
                 round=1,
                 title="果汁对华供应合作首谈",
                 held_at=datetime.utcnow() - timedelta(days=18),
@@ -694,13 +715,12 @@ def seed_all():
                 minutes_author="王秘书",
             ),
         ]
-        db.add_all(negotiations)
+        db.add_all(all_negotiations)
         db.flush()
-        print(f"  ✔ 洽谈记录 {len(negotiations)} 条（椰子项目3轮、果汁项目1轮）")
+        print(f"  ✔ 洽谈记录 {len(all_negotiations)} 条（椰子项目3轮、果汁项目1轮）")
 
-        approvals = []
-        approvals.append(models.ProjectApproval(
-            project_id=p3.id,
+        approval_musang_king = models.ProjectApproval(
+            project_id=cn_my_musang_king_project.id,
             approval_number="NNZMQ-LD-2025-0037",
             approval_date=today - timedelta(days=80),
             approving_authority="中国（广西）自由贸易试验区南宁片区管理委员会",
@@ -712,9 +732,9 @@ def seed_all():
             main_content="同意在南宁片区建设猫山王榴莲深加工项目，合资公司注册资本2000万美元。",
             approval_conditions="1. 2025年7月前完成项目备案与环评；2. 实际开工率不低于85%；3. 亩均税收不低于30万元/年。",
             approved_by="韦华",
-        ))
-        approvals.append(models.ProjectApproval(
-            project_id=p4.id,
+        )
+        approval_dragonfruit = models.ProjectApproval(
+            project_id=vn_dragonfruit_project.id,
             approval_number="DXBHQ-2024-SG-0112",
             approval_date=today - timedelta(days=150),
             approving_authority="东兴边境经济合作区管委会",
@@ -726,9 +746,9 @@ def seed_all():
             main_content="同意在东兴边合区互市加工片区建设火龙果深加工项目，享受边合区优惠政策。",
             approval_conditions="符合互市进口商品落地加工负面清单之外。",
             approved_by="陈世军",
-        ))
-        approvals.append(models.ProjectApproval(
-            project_id=p5.id,
+        )
+        approval_jackfruit = models.ProjectApproval(
+            project_id=id_jackfruit_project.id,
             approval_number="BHCBZ-2024-PL-0058",
             approval_date=today - timedelta(days=260),
             approving_authority="北海综合保税区管委会",
@@ -739,91 +759,100 @@ def seed_all():
             completion_deadline=today - timedelta(days=90),
             main_content="同意北海综保区保税加工项目立项。",
             approved_by="张海燕",
-        ))
-        db.add_all(approvals)
-        db.flush()
-        print(f"  ✔ 立项记录 {len(approvals)} 份（p3、p4、p5）")
-
-        milestones = []
-        base3 = approvals[0].approval_date
-        p3_ms = [
-            (MilestoneType.FOUNDATION, "奠基开工", MilestoneStatus.COMPLETED, base3 + timedelta(days=25), base3 + timedelta(days=22), 1),
-            (MilestoneType.MAIN_STRUCTURE, "主体结构封顶", MilestoneStatus.IN_PROGRESS, base3 + timedelta(days=180), None, 2),
-            (MilestoneType.EQUIPMENT_INSTALLATION, "设备安装调试", MilestoneStatus.NOT_STARTED, base3 + timedelta(days=270), None, 3),
-            (MilestoneType.TRIAL_PRODUCTION, "试生产", MilestoneStatus.NOT_STARTED, base3 + timedelta(days=330), None, 4),
-            (MilestoneType.OFFICIAL_PRODUCTION, "正式投产运营", MilestoneStatus.NOT_STARTED, base3 + timedelta(days=365), None, 5),
+        )
+        all_approvals = [
+            approval_musang_king,
+            approval_dragonfruit,
+            approval_jackfruit,
         ]
-        for mtype, mname, mstatus, planned, actual, seq in p3_ms:
-            milestones.append(models.ProjectMilestone(
-                project_id=p3.id, sequence=seq, milestone_type=mtype, name=mname,
+        db.add_all(all_approvals)
+        db.flush()
+        print(f"  ✔ 立项记录 {len(all_approvals)} 份（猫山王、火龙果、菠萝蜜）")
+
+        all_milestones = []
+
+        base_musang_king = approval_musang_king.approval_date
+        musang_king_milestone_templates = [
+            (MilestoneType.FOUNDATION, "奠基开工", MilestoneStatus.COMPLETED, base_musang_king + timedelta(days=25), base_musang_king + timedelta(days=22), 1),
+            (MilestoneType.MAIN_STRUCTURE, "主体结构封顶", MilestoneStatus.IN_PROGRESS, base_musang_king + timedelta(days=180), None, 2),
+            (MilestoneType.EQUIPMENT_INSTALLATION, "设备安装调试", MilestoneStatus.NOT_STARTED, base_musang_king + timedelta(days=270), None, 3),
+            (MilestoneType.TRIAL_PRODUCTION, "试生产", MilestoneStatus.NOT_STARTED, base_musang_king + timedelta(days=330), None, 4),
+            (MilestoneType.OFFICIAL_PRODUCTION, "正式投产运营", MilestoneStatus.NOT_STARTED, base_musang_king + timedelta(days=365), None, 5),
+        ]
+        for mtype, mname, mstatus, planned, actual, seq in musang_king_milestone_templates:
+            all_milestones.append(models.ProjectMilestone(
+                project_id=cn_my_musang_king_project.id, sequence=seq, milestone_type=mtype, name=mname,
                 status=mstatus, planned_date=planned, actual_date=actual,
                 completion_rate=100.0 if mstatus == MilestoneStatus.COMPLETED else (40.0 if mstatus == MilestoneStatus.IN_PROGRESS else 0.0),
                 responsible_person="林敬益",
             ))
-        base4 = approvals[1].approval_date
-        p4_ms = [
-            (MilestoneType.FOUNDATION, "奠基开工", MilestoneStatus.COMPLETED, base4 + timedelta(days=18), base4 + timedelta(days=15), 1),
-            (MilestoneType.MAIN_STRUCTURE, "主体结构封顶", MilestoneStatus.COMPLETED, base4 + timedelta(days=130), base4 + timedelta(days=125), 2),
-            (MilestoneType.EQUIPMENT_INSTALLATION, "设备安装调试", MilestoneStatus.COMPLETED, base4 + timedelta(days=180), base4 + timedelta(days=185), 3),
-            (MilestoneType.TRIAL_PRODUCTION, "试生产", MilestoneStatus.IN_PROGRESS, base4 + timedelta(days=210), base4 + timedelta(days=215), 4),
-            (MilestoneType.OFFICIAL_PRODUCTION, "正式投产运营", MilestoneStatus.NOT_STARTED, base4 + timedelta(days=240), None, 5),
+
+        base_dragonfruit = approval_dragonfruit.approval_date
+        dragonfruit_milestone_templates = [
+            (MilestoneType.FOUNDATION, "奠基开工", MilestoneStatus.COMPLETED, base_dragonfruit + timedelta(days=18), base_dragonfruit + timedelta(days=15), 1),
+            (MilestoneType.MAIN_STRUCTURE, "主体结构封顶", MilestoneStatus.COMPLETED, base_dragonfruit + timedelta(days=130), base_dragonfruit + timedelta(days=125), 2),
+            (MilestoneType.EQUIPMENT_INSTALLATION, "设备安装调试", MilestoneStatus.COMPLETED, base_dragonfruit + timedelta(days=180), base_dragonfruit + timedelta(days=185), 3),
+            (MilestoneType.TRIAL_PRODUCTION, "试生产", MilestoneStatus.IN_PROGRESS, base_dragonfruit + timedelta(days=210), base_dragonfruit + timedelta(days=215), 4),
+            (MilestoneType.OFFICIAL_PRODUCTION, "正式投产运营", MilestoneStatus.NOT_STARTED, base_dragonfruit + timedelta(days=240), None, 5),
         ]
-        for mtype, mname, mstatus, planned, actual, seq in p4_ms:
-            milestones.append(models.ProjectMilestone(
-                project_id=p4.id, sequence=seq, milestone_type=mtype, name=mname,
+        for mtype, mname, mstatus, planned, actual, seq in dragonfruit_milestone_templates:
+            all_milestones.append(models.ProjectMilestone(
+                project_id=vn_dragonfruit_project.id, sequence=seq, milestone_type=mtype, name=mname,
                 status=mstatus, planned_date=planned, actual_date=actual,
                 completion_rate=100.0 if mstatus == MilestoneStatus.COMPLETED else (80.0 if mstatus == MilestoneStatus.IN_PROGRESS else 0.0),
                 responsible_person="Nguyễn Văn Hùng",
             ))
-        base5 = approvals[2].approval_date
-        p5_ms = [
-            (MilestoneType.FOUNDATION, "奠基开工", MilestoneStatus.COMPLETED, base5 + timedelta(days=15), base5 + timedelta(days=12), 1),
-            (MilestoneType.MAIN_STRUCTURE, "主体结构封顶", MilestoneStatus.COMPLETED, base5 + timedelta(days=90), base5 + timedelta(days=86), 2),
-            (MilestoneType.EQUIPMENT_INSTALLATION, "设备安装调试", MilestoneStatus.COMPLETED, base5 + timedelta(days=140), base5 + timedelta(days=138), 3),
-            (MilestoneType.TRIAL_PRODUCTION, "试生产", MilestoneStatus.COMPLETED, base5 + timedelta(days=165), base5 + timedelta(days=168), 4),
-            (MilestoneType.OFFICIAL_PRODUCTION, "正式投产运营", MilestoneStatus.COMPLETED, base5 + timedelta(days=200), base5 + timedelta(days=195), 5),
+
+        base_jackfruit = approval_jackfruit.approval_date
+        jackfruit_milestone_templates = [
+            (MilestoneType.FOUNDATION, "奠基开工", MilestoneStatus.COMPLETED, base_jackfruit + timedelta(days=15), base_jackfruit + timedelta(days=12), 1),
+            (MilestoneType.MAIN_STRUCTURE, "主体结构封顶", MilestoneStatus.COMPLETED, base_jackfruit + timedelta(days=90), base_jackfruit + timedelta(days=86), 2),
+            (MilestoneType.EQUIPMENT_INSTALLATION, "设备安装调试", MilestoneStatus.COMPLETED, base_jackfruit + timedelta(days=140), base_jackfruit + timedelta(days=138), 3),
+            (MilestoneType.TRIAL_PRODUCTION, "试生产", MilestoneStatus.COMPLETED, base_jackfruit + timedelta(days=165), base_jackfruit + timedelta(days=168), 4),
+            (MilestoneType.OFFICIAL_PRODUCTION, "正式投产运营", MilestoneStatus.COMPLETED, base_jackfruit + timedelta(days=200), base_jackfruit + timedelta(days=195), 5),
         ]
-        for mtype, mname, mstatus, planned, actual, seq in p5_ms:
-            milestones.append(models.ProjectMilestone(
-                project_id=p5.id, sequence=seq, milestone_type=mtype, name=mname,
+        for mtype, mname, mstatus, planned, actual, seq in jackfruit_milestone_templates:
+            all_milestones.append(models.ProjectMilestone(
+                project_id=id_jackfruit_project.id, sequence=seq, milestone_type=mtype, name=mname,
                 status=mstatus, planned_date=planned, actual_date=actual,
                 completion_rate=100.0,
                 responsible_person="Budi Santoso",
             ))
-        db.add_all(milestones)
-        db.flush()
-        print(f"  ✔ 里程碑 {len(milestones)} 个（p3:5 / p4:5 / p5:5）")
 
-        status_logs = []
-        pairs = [
-            (p3.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "项目发布，进入招商阶段"),
-            (p3.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "收到合作意向"),
-            (p3.id, ProjectStatus.NEGOTIATING, ProjectStatus.ESTABLISHED, "正式立项，文号NNZMQ-LD-2025-0037"),
-            (p3.id, ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION, "奠基开工里程碑完成"),
-            (p4.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "项目发布"),
-            (p4.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "收到越南合作方意向"),
-            (p4.id, ProjectStatus.NEGOTIATING, ProjectStatus.ESTABLISHED, "东兴边合区正式立项"),
-            (p4.id, ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION, "开工建设"),
-            (p5.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
-            (p5.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "洽谈"),
-            (p5.id, ProjectStatus.NEGOTIATING, ProjectStatus.ESTABLISHED, "立项"),
-            (p5.id, ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION, "开工"),
-            (p5.id, ProjectStatus.UNDER_CONSTRUCTION, ProjectStatus.COMMISSIONED, "正式投产运营"),
-            (p1.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
-            (p1.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "北部湾冷链提交意向"),
-            (p2.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
-            (p2.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "广西农垦提交意向"),
-            (p6.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
-            (p7.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
+        db.add_all(all_milestones)
+        db.flush()
+        print(f"  ✔ 里程碑 {len(all_milestones)} 个（猫山王:5 / 火龙果:5 / 菠萝蜜:5）")
+
+        status_log_templates = [
+            (cn_my_musang_king_project.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "项目发布，进入招商阶段"),
+            (cn_my_musang_king_project.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "收到合作意向"),
+            (cn_my_musang_king_project.id, ProjectStatus.NEGOTIATING, ProjectStatus.ESTABLISHED, "正式立项，文号NNZMQ-LD-2025-0037"),
+            (cn_my_musang_king_project.id, ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION, "奠基开工里程碑完成"),
+            (vn_dragonfruit_project.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "项目发布"),
+            (vn_dragonfruit_project.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "收到越南合作方意向"),
+            (vn_dragonfruit_project.id, ProjectStatus.NEGOTIATING, ProjectStatus.ESTABLISHED, "东兴边合区正式立项"),
+            (vn_dragonfruit_project.id, ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION, "开工建设"),
+            (id_jackfruit_project.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
+            (id_jackfruit_project.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "洽谈"),
+            (id_jackfruit_project.id, ProjectStatus.NEGOTIATING, ProjectStatus.ESTABLISHED, "立项"),
+            (id_jackfruit_project.id, ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION, "开工"),
+            (id_jackfruit_project.id, ProjectStatus.UNDER_CONSTRUCTION, ProjectStatus.COMMISSIONED, "正式投产运营"),
+            (cn_th_coconut_phase1.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
+            (cn_th_coconut_phase1.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "北部湾冷链提交意向"),
+            (asean_juice_supply_base.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
+            (asean_juice_supply_base.id, ProjectStatus.ATTRACTING_INVESTMENT, ProjectStatus.NEGOTIATING, "广西农垦提交意向"),
+            (gx_nongken_upgrade_project.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
+            (gx_huayin_beibuwan_joint_park.id, None, ProjectStatus.ATTRACTING_INVESTMENT, "发布"),
         ]
-        for pid, fs, ts, reason in pairs:
-            status_logs.append(models.ProjectStatusLog(
+        all_status_logs = []
+        for pid, fs, ts, reason in status_log_templates:
+            all_status_logs.append(models.ProjectStatusLog(
                 project_id=pid, from_status=fs, to_status=ts,
                 reason=reason, operator="系统脚本",
             ))
-        db.add_all(status_logs)
+        db.add_all(all_status_logs)
         db.commit()
-        print(f"  ✔ 状态流转日志 {len(status_logs)} 条")
+        print(f"  ✔ 状态流转日志 {len(all_status_logs)} 条")
         print("\n🎉 示例数据植入完成！")
         print("   - 东盟合作主体：泰国2家、马来西亚1家、越南1家、印尼1家")
         print("   - 广西方主体：农垦、华银、北部湾冷链")

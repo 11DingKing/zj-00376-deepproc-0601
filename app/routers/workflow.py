@@ -5,6 +5,14 @@ from typing import Optional, List
 from ..database import get_db
 from .. import crud, schemas
 from ..enums import IntentStatus, ProjectStatus, MilestoneStatus
+from ..errors import (
+    HTTPStatus,
+    ERROR_NOT_FOUND,
+    ERROR_DUPLICATE,
+    ERROR_STATUS,
+    ERROR_OPERATION_FAILED,
+    fmt,
+)
 
 router = APIRouter(prefix="/workflow", tags=["业务流转：意向-洽谈-立项-里程碑"])
 
@@ -13,19 +21,31 @@ router = APIRouter(prefix="/workflow", tags=["业务流转：意向-洽谈-立�
 def create_intent(intent_in: schemas.CooperationIntentCreate, db: Session = Depends(get_db)):
     project = crud.get_project(db, project_id=intent_in.project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     if project.status != ProjectStatus.ATTRACTING_INVESTMENT:
         raise HTTPException(
-            status_code=409,
-            detail=f"当前项目状态为「{project.status.value}」，只有「招商中」的项目才能提交合作意向",
+            status_code=HTTPStatus.CONFLICT,
+            detail=fmt(
+                ERROR_STATUS["only_attracting_can_submit_intent"],
+                status=project.status.value,
+            ),
         )
     submitter = crud.get_entity(db, entity_id=intent_in.submitter_id)
     if not submitter:
-        raise HTTPException(status_code=404, detail="提交方主体不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["entity"],
+        )
     if intent_in.counterparty_id:
         cp = crud.get_entity(db, entity_id=intent_in.counterparty_id)
         if not cp:
-            raise HTTPException(status_code=404, detail="合作对方主体不存在")
+            raise HTTPException(
+                status_code=HTTPStatus.NOT_FOUND,
+                detail=ERROR_NOT_FOUND["entity"],
+            )
     return crud.create_intent(db=db, obj_in=intent_in)
 
 
@@ -72,7 +92,10 @@ def list_intents(
 def get_intent(intent_id: int, db: Session = Depends(get_db)):
     intent = crud.get_intent(db, intent_id=intent_id)
     if not intent:
-        raise HTTPException(status_code=404, detail="合作意向不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["intent"],
+        )
     return intent
 
 
@@ -88,7 +111,10 @@ def update_intent(
 ):
     updated = crud.update_intent(db, intent_id=intent_id, obj_in=intent_in)
     if not updated:
-        raise HTTPException(status_code=404, detail="合作意向不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["intent"],
+        )
     return updated
 
 
@@ -104,7 +130,10 @@ def create_negotiation(
 ):
     intent = crud.get_intent(db, intent_id=intent_id)
     if not intent:
-        raise HTTPException(status_code=404, detail="合作意向不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["intent"],
+        )
     return crud.create_negotiation(db, intent_id=intent_id, obj_in=neg_in)
 
 
@@ -116,7 +145,10 @@ def create_negotiation(
 def list_negotiations(intent_id: int, db: Session = Depends(get_db)):
     intent = crud.get_intent(db, intent_id=intent_id)
     if not intent:
-        raise HTTPException(status_code=404, detail="合作意向不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["intent"],
+        )
     return crud.list_negotiations(db, intent_id=intent_id)
 
 
@@ -132,17 +164,29 @@ def approve_project(
 ):
     project = crud.get_project(db, project_id=project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     if project.approval:
-        raise HTTPException(status_code=400, detail="该项目已立项，不可重复操作")
+        raise HTTPException(
+            status_code=HTTPStatus.BAD_REQUEST,
+            detail=ERROR_DUPLICATE["approval"],
+        )
     if project.status != ProjectStatus.NEGOTIATING:
         raise HTTPException(
-            status_code=409,
-            detail=f"当前项目状态为「{project.status.value}」，只有「洽谈中」的项目才能立项",
+            status_code=HTTPStatus.CONFLICT,
+            detail=fmt(
+                ERROR_STATUS["only_negotiating_can_approve"],
+                status=project.status.value,
+            ),
         )
     result = crud.approve_project(db, project_id=project_id, approval_in=approval_in)
     if not result:
-        raise HTTPException(status_code=400, detail="立项失败")
+        raise HTTPException(
+            status_code=HTTPStatus.BAD_REQUEST,
+            detail=ERROR_OPERATION_FAILED["approval"],
+        )
     return result
 
 
@@ -154,10 +198,16 @@ def approve_project(
 def get_approval(project_id: int, db: Session = Depends(get_db)):
     project = crud.get_project(db, project_id=project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     approval = crud.get_project_approval(db, project_id=project_id)
     if not approval:
-        raise HTTPException(status_code=404, detail="尚未立项")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["approval"],
+        )
     return approval
 
 
@@ -169,7 +219,10 @@ def get_approval(project_id: int, db: Session = Depends(get_db)):
 def list_milestones(project_id: int, db: Session = Depends(get_db)):
     project = crud.get_project(db, project_id=project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     return crud.list_milestones(db, project_id=project_id)
 
 
@@ -185,11 +238,17 @@ def create_milestone(
 ):
     project = crud.get_project(db, project_id=project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     if project.status not in (ProjectStatus.ESTABLISHED, ProjectStatus.UNDER_CONSTRUCTION):
         raise HTTPException(
-            status_code=409,
-            detail=f"当前项目状态为「{project.status.value}」，只有「已立项」或「建设中」的项目才能新增里程碑",
+            status_code=HTTPStatus.CONFLICT,
+            detail=fmt(
+                ERROR_STATUS["only_established_or_uc_can_add_milestone"],
+                status=project.status.value,
+            ),
         )
     payload = schemas.ProjectMilestoneCreate(
         project_id=project_id, **m_in.model_dump()
@@ -210,7 +269,10 @@ def update_milestone(
     try:
         updated = crud.update_milestone(db, milestone_id=milestone_id, obj_in=m_in)
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        raise HTTPException(status_code=HTTPStatus.CONFLICT, detail=str(e))
     if not updated:
-        raise HTTPException(status_code=404, detail="里程碑不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["milestone"],
+        )
     return updated

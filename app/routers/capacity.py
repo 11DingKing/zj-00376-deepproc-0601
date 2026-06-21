@@ -5,6 +5,11 @@ from typing import Optional, List
 from ..database import get_db
 from .. import crud, schemas
 from ..enums import FollowUpStatus, FollowUpPriority
+from ..errors import (
+    HTTPStatus,
+    ERROR_NOT_FOUND,
+    ERROR_OPERATION_FAILED,
+)
 
 router = APIRouter(prefix="/capacity", tags=["投产后产能兑现跟踪"])
 
@@ -20,13 +25,19 @@ def create_capacity_report(
 ):
     project = crud.get_project(db, project_id=report_in.project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     try:
         result = crud.create_capacity_report(db=db, obj_in=report_in)
     except ValueError as e:
-        raise HTTPException(status_code=409, detail=str(e))
+        raise HTTPException(status_code=HTTPStatus.CONFLICT, detail=str(e))
     if not result:
-        raise HTTPException(status_code=400, detail="登记失败")
+        raise HTTPException(
+            status_code=HTTPStatus.BAD_REQUEST,
+            detail=ERROR_OPERATION_FAILED["capacity_report"],
+        )
     return result
 
 
@@ -55,7 +66,10 @@ def list_capacity_reports(
 def get_capacity_report(report_id: int, db: Session = Depends(get_db)):
     report = crud.get_capacity_report(db, report_id=report_id)
     if not report:
-        raise HTTPException(status_code=404, detail="产能登记不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["capacity_report"],
+        )
     return report
 
 
@@ -71,7 +85,10 @@ def update_capacity_report(
 ):
     updated = crud.update_capacity_report(db, report_id=report_id, obj_in=report_in)
     if not updated:
-        raise HTTPException(status_code=404, detail="产能登记不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["capacity_report"],
+        )
     return updated
 
 
@@ -79,7 +96,10 @@ def update_capacity_report(
 def delete_capacity_report(report_id: int, db: Session = Depends(get_db)):
     deleted = crud.delete_capacity_report(db, report_id=report_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="产能登记不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["capacity_report"],
+        )
     return {"message": "删除成功", "report_id": report_id}
 
 
@@ -94,7 +114,10 @@ def create_follow_up(
 ):
     project = crud.get_project(db, project_id=fu_in.project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     return crud.create_follow_up(db=db, obj_in=fu_in)
 
 
@@ -129,7 +152,10 @@ def list_follow_ups(
 def get_follow_up(follow_up_id: int, db: Session = Depends(get_db)):
     fu = crud.get_follow_up(db, follow_up_id=follow_up_id)
     if not fu:
-        raise HTTPException(status_code=404, detail="跟进事项不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["follow_up"],
+        )
     return fu
 
 
@@ -145,7 +171,10 @@ def update_follow_up(
 ):
     updated = crud.update_follow_up(db, follow_up_id=follow_up_id, obj_in=fu_in)
     if not updated:
-        raise HTTPException(status_code=404, detail="跟进事项不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["follow_up"],
+        )
     return updated
 
 
@@ -153,7 +182,10 @@ def update_follow_up(
 def delete_follow_up(follow_up_id: int, db: Session = Depends(get_db)):
     deleted = crud.delete_follow_up(db, follow_up_id=follow_up_id)
     if not deleted:
-        raise HTTPException(status_code=404, detail="跟进事项不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["follow_up"],
+        )
     return {"message": "删除成功", "follow_up_id": follow_up_id}
 
 
@@ -165,10 +197,16 @@ def delete_follow_up(follow_up_id: int, db: Session = Depends(get_db)):
 def get_project_capacity_curve(project_id: int, db: Session = Depends(get_db)):
     project = crud.get_project(db, project_id=project_id)
     if not project:
-        raise HTTPException(status_code=404, detail="项目不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["project"],
+        )
     curve = crud.get_project_capacity_curve(db, project_id=project_id)
     if not curve:
-        raise HTTPException(status_code=404, detail="产能曲线数据不存在")
+        raise HTTPException(
+            status_code=HTTPStatus.NOT_FOUND,
+            detail=ERROR_NOT_FOUND["capacity_curve"],
+        )
     return curve
 
 
