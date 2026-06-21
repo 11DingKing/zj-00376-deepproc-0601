@@ -9,6 +9,9 @@ from .enums import (
     IntentStatus,
     MilestoneStatus,
     MilestoneType,
+    FollowUpStatus,
+    FollowUpPriority,
+    ProcessingCategory,
 )
 
 STATUS_ORDER = [
@@ -204,6 +207,8 @@ def get_project(db: Session, project_id: int):
             joinedload(models.Project.categories),
             joinedload(models.Project.park),
             joinedload(models.Project.initiator),
+            joinedload(models.Project.capacity_reports),
+            joinedload(models.Project.capacity_follow_ups),
         )
         .filter(models.Project.id == project_id)
         .first()
@@ -663,3 +668,356 @@ def get_overall_statistics(db: Session):
     ]
 
     return {**stat, "parks": parks_stats, "categories": categories_stats}
+
+
+def get_capacity_report(db: Session, report_id: int):
+    return (
+        db.query(models.MonthlyCapacityReport)
+        .filter(models.MonthlyCapacityReport.id == report_id)
+        .first()
+    )
+
+
+def list_capacity_reports(
+    db: Session,
+    project_id: Optional[int] = None,
+    year: Optional[int] = None,
+    skip: int = 0,
+    limit: int = 100,
+):
+    query = db.query(models.MonthlyCapacityReport)
+    if project_id:
+        query = query.filter(models.MonthlyCapacityReport.project_id == project_id)
+    if year:
+        query = query.filter(models.MonthlyCapacityReport.report_year == year)
+    return (
+        query.order_by(
+            models.MonthlyCapacityReport.report_year.desc(),
+            models.MonthlyCapacityReport.report_month.desc(),
+        )
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+
+def _get_promised_monthly_capacity(project: models.Project) -> float:
+    if project.promised_monthly_capacity_tonnes:
+        return project.promised_monthly_capacity_tonnes
+    if project.expected_annual_capacity_tonnes:
+        return project.expected_annual_capacity_tonnes / 12.0
+    return 0.0
+
+
+def _determine_priority(gap_pct: float) -> FollowUpPriority:
+    if gap_pct >= 50:
+        return FollowUpPriority.URGENT
+    elif gap_pct >= 30:
+        return FollowUpPriority.HIGH
+    elif gap_pct >= 15:
+        return FollowUpPriority.MEDIUM
+    else:
+        return FollowUpPriority.LOW
+
+
+def create_capacity_report(db: Session, obj_in: schemas.MonthlyCapacityReportCreate):
+    project = get_project(db, project_id=obj_in.project_id)
+    if not project:
+        return None
+    if project.status != ProjectStatus.COMMISSIONED:
+        raise ValueError("仅已投产项目可登记月度产能")
+
+    existing = (
+        db.query(models.MonthlyCapacityReport)
+        .filter(
+            models.MonthlyCapacityReport.project_id == obj_in.project_id,
+            models.MonthlyCapacityReport.report_year == obj_in.report_year,
+            models.MonthlyCapacityReport.report_month == obj_in.report_month,
+        )
+        .first()
+    )
+    if existing:
+        raise ValueError("该月份的产能报告已存在，请勿重复登记")
+
+    report_data = obj_in.model_dump()
+    promised = _get_promised_monthly_capacity(project)
+
+    if report_data.get("capacity_utilization_rate") is None and promised > 0:
+        report_data["capacity_utilization_rate"] = round(
+            (report_data["actual_output_tonnes"] / promised) * 100, 2
+        )
+
+    db_report = models.MonthlyCapacityReport(**report_data)
+    db.add(db_report)
+    db.flush()
+
+    if promised > 0 and report_data["actual_output_tonnes"] < promised:
+        gap_pct = round(
+            ((promised - report_data["actual_output_tonnes"]) / promised) * 100, 2
+        )
+        priority = _determine_priority(gap_pct)
+        follow_up = models.CapacityFollowUp(
+            project_id=obj_in.project_id,
+            report_id=db_report.id,
+            title=f"{obj_in.report_year}年{obj_in.report_month}月产能未达标",
+            description=(
+                f"承诺月产能 {promised:.2f} 吨，实际产量 {report_data['actual_output_tonnes']:.2f} 吨，"
+                f"缺口 {gap_pct:.2f}%。请跟进原因并推动产能爬坡。"
+            ),
+            status=FollowUpStatus.PENDING,
+            priority=priority,
+            gap_percentage=gap_pct,
+            responsible_person=project.project_leader,
+        )
+        db.add(follow_up)
+
+    db.commit()
+    db.refresh(db_report)
+    return db_report
+
+
+def update_capacity_report(
+    db: Session, report_id: int, obj_in: schemas.MonthlyCapacityReportUpdate
+):
+    db_report = get_capacity_report(db, report_id)
+    if not db_report:
+        return None
+
+    update_data = obj_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_report, field, value)
+
+    project = get_project(db, project_id=db_report.project_id)
+    if project and "actual_output_tonnes" in update_data:
+        promised = _get_promised_monthly_capacity(project)
+        if promised > 0 and db_report.capacity_utilization_rate is None:
+            db_report.capacity_utilization_rate = round(
+                (update_data["actual_output_tonnes"] / promised) * 100, 2
+            )
+
+    db.commit()
+    db.refresh(db_report)
+    return db_report
+
+
+def delete_capacity_report(db: Session, report_id: int):
+    db_report = get_capacity_report(db, report_id)
+    if db_report:
+        db.delete(db_report)
+        db.commit()
+    return db_report
+
+
+def get_follow_up(db: Session, follow_up_id: int):
+    return (
+        db.query(models.CapacityFollowUp)
+        .filter(models.CapacityFollowUp.id == follow_up_id)
+        .first()
+    )
+
+
+def list_follow_ups(
+    db: Session,
+    project_id: Optional[int] = None,
+    status: Optional[FollowUpStatus] = None,
+    priority: Optional[FollowUpPriority] = None,
+    skip: int = 0,
+    limit: int = 100,
+):
+    query = db.query(models.CapacityFollowUp)
+    if project_id:
+        query = query.filter(models.CapacityFollowUp.project_id == project_id)
+    if status:
+        query = query.filter(models.CapacityFollowUp.status == status)
+    if priority:
+        query = query.filter(models.CapacityFollowUp.priority == priority)
+    return (
+        query.order_by(models.CapacityFollowUp.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+
+
+def create_follow_up(db: Session, obj_in: schemas.CapacityFollowUpCreate):
+    project = get_project(db, project_id=obj_in.project_id)
+    if not project:
+        return None
+    db_obj = models.CapacityFollowUp(**obj_in.model_dump())
+    db.add(db_obj)
+    db.commit()
+    db.refresh(db_obj)
+    return db_obj
+
+
+def update_follow_up(
+    db: Session, follow_up_id: int, obj_in: schemas.CapacityFollowUpUpdate
+):
+    db_obj = get_follow_up(db, follow_up_id)
+    if not db_obj:
+        return None
+    update_data = obj_in.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
+        setattr(db_obj, field, value)
+    db.commit()
+    db.refresh(db_obj)
+    return db_obj
+
+
+def delete_follow_up(db: Session, follow_up_id: int):
+    db_obj = get_follow_up(db, follow_up_id)
+    if db_obj:
+        db.delete(db_obj)
+        db.commit()
+    return db_obj
+
+
+def get_project_capacity_curve(db: Session, project_id: int):
+    project = get_project(db, project_id=project_id)
+    if not project:
+        return None
+
+    promised = _get_promised_monthly_capacity(project)
+    reports = list_capacity_reports(db, project_id=project_id, limit=1000)
+
+    curve = []
+    for r in reports:
+        utilization = r.capacity_utilization_rate
+        if utilization is None and promised > 0:
+            utilization = round((r.actual_output_tonnes / promised) * 100, 2)
+        curve.append(
+            {
+                "period": f"{r.report_year}-{r.report_month:02d}",
+                "year": r.report_year,
+                "month": r.report_month,
+                "promised_capacity_tonnes": round(promised, 2),
+                "actual_output_tonnes": round(r.actual_output_tonnes, 2),
+                "utilization_rate": round(utilization or 0.0, 2),
+            }
+        )
+
+    return {
+        "project_id": project.id,
+        "project_name": project.name,
+        "promised_monthly_capacity_tonnes": round(promised, 2) if promised > 0 else None,
+        "curve": sorted(curve, key=lambda x: (x["year"], x["month"])),
+    }
+
+
+def get_capacity_overview_statistics(db: Session):
+    from sqlalchemy.orm import joinedload
+
+    commissioned_projects = (
+        db.query(models.Project)
+        .options(
+            joinedload(models.Project.park),
+            joinedload(models.Project.categories),
+            joinedload(models.Project.capacity_reports),
+        )
+        .filter(models.Project.status == ProjectStatus.COMMISSIONED)
+        .all()
+    )
+
+    total_promised = 0.0
+    total_actual = 0.0
+    total_procurement = 0.0
+    reporting_count = 0
+
+    park_map = {}
+    category_map = {}
+
+    for p in commissioned_projects:
+        promised = _get_promised_monthly_capacity(p)
+        reports = p.capacity_reports or []
+        latest_report = max(reports, key=lambda r: (r.report_year, r.report_month)) if reports else None
+
+        actual = latest_report.actual_output_tonnes if latest_report else 0.0
+        procurement = latest_report.local_material_procurement_10k if latest_report else 0.0
+
+        total_promised += promised
+        total_actual += actual
+        total_procurement += procurement or 0.0
+        if latest_report:
+            reporting_count += 1
+
+        if p.park:
+            pid = p.park.id
+            if pid not in park_map:
+                park_map[pid] = {
+                    "park_id": pid,
+                    "park_name": p.park.name,
+                    "park_type": p.park.park_type,
+                    "commissioned_projects": 0,
+                    "reporting_projects": 0,
+                    "total_promised_capacity_tonnes": 0.0,
+                    "total_actual_output_tonnes": 0.0,
+                    "_utilization_rates": [],
+                    "total_local_procurement_10k": 0.0,
+                }
+            park_map[pid]["commissioned_projects"] += 1
+            park_map[pid]["total_promised_capacity_tonnes"] += promised
+            park_map[pid]["total_actual_output_tonnes"] += actual
+            park_map[pid]["total_local_procurement_10k"] += procurement or 0.0
+            if latest_report:
+                park_map[pid]["reporting_projects"] += 1
+                if promised > 0:
+                    park_map[pid]["_utilization_rates"].append((actual / promised) * 100)
+
+        for c in p.categories:
+            cat = c.category
+            if cat not in category_map:
+                category_map[cat] = {
+                    "category": cat,
+                    "project_count": 0,
+                    "total_promised_capacity_tonnes": 0.0,
+                    "total_actual_output_tonnes": 0.0,
+                    "_utilization_rates": [],
+                    "total_local_procurement_10k": 0.0,
+                }
+            category_map[cat]["project_count"] += 1
+            category_map[cat]["total_promised_capacity_tonnes"] += promised
+            category_map[cat]["total_actual_output_tonnes"] += actual
+            category_map[cat]["total_local_procurement_10k"] += procurement or 0.0
+            if latest_report and promised > 0:
+                category_map[cat]["_utilization_rates"].append((actual / promised) * 100)
+
+    parks_stats = []
+    for v in park_map.values():
+        rates = v.pop("_utilization_rates")
+        avg_rate = round(sum(rates) / len(rates), 2) if rates else 0.0
+        parks_stats.append(
+            {
+                **v,
+                "average_utilization_rate": avg_rate,
+                "total_promised_capacity_tonnes": round(v["total_promised_capacity_tonnes"], 2),
+                "total_actual_output_tonnes": round(v["total_actual_output_tonnes"], 2),
+                "total_local_procurement_10k": round(v["total_local_procurement_10k"], 2),
+            }
+        )
+
+    categories_stats = []
+    for v in category_map.values():
+        rates = v.pop("_utilization_rates")
+        avg_rate = round(sum(rates) / len(rates), 2) if rates else 0.0
+        categories_stats.append(
+            {
+                **v,
+                "average_utilization_rate": avg_rate,
+                "total_promised_capacity_tonnes": round(v["total_promised_capacity_tonnes"], 2),
+                "total_actual_output_tonnes": round(v["total_actual_output_tonnes"], 2),
+                "total_local_procurement_10k": round(v["total_local_procurement_10k"], 2),
+            }
+        )
+
+    overall_rate = round((total_actual / total_promised) * 100, 2) if total_promised > 0 else 0.0
+
+    return {
+        "total_commissioned_projects": len(commissioned_projects),
+        "total_reporting_projects": reporting_count,
+        "total_promised_capacity_tonnes": round(total_promised, 2),
+        "total_actual_output_tonnes": round(total_actual, 2),
+        "overall_utilization_rate": overall_rate,
+        "total_local_procurement_10k": round(total_procurement, 2),
+        "parks": parks_stats,
+        "categories": categories_stats,
+    }

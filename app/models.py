@@ -21,6 +21,8 @@ from .enums import (
     IntentStatus,
     MilestoneStatus,
     MilestoneType,
+    FollowUpStatus,
+    FollowUpPriority,
 )
 
 
@@ -116,6 +118,9 @@ class Project(Base):
     expected_output_value_10k = Column(Float)
     expected_jobs = Column(Integer)
     construction_cycle_months = Column(Integer)
+    commissioned_date = Column(Date)
+    promised_monthly_capacity_tonnes = Column(Float)
+    expected_local_procurement_pct = Column(Float)
     park_id = Column(Integer, ForeignKey("industrial_parks.id"), nullable=False)
     initiator_id = Column(Integer, ForeignKey("entities.id"), nullable=False)
     background = Column(Text)
@@ -158,6 +163,18 @@ class Project(Base):
         back_populates="project",
         cascade="all, delete-orphan",
         order_by="ProjectStatusLog.changed_at.desc()",
+    )
+    capacity_reports = relationship(
+        "MonthlyCapacityReport",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        order_by="MonthlyCapacityReport.report_year, MonthlyCapacityReport.report_month",
+    )
+    capacity_follow_ups = relationship(
+        "CapacityFollowUp",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        order_by="CapacityFollowUp.created_at.desc()",
     )
 
 
@@ -305,3 +322,43 @@ class ProjectStatusLog(Base):
     remarks = Column(Text)
 
     project = relationship("Project", back_populates="status_logs")
+
+
+class MonthlyCapacityReport(Base):
+    __tablename__ = "monthly_capacity_reports"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    report_year = Column(Integer, nullable=False, index=True)
+    report_month = Column(Integer, nullable=False, index=True)
+    actual_output_tonnes = Column(Float, nullable=False, default=0.0)
+    capacity_utilization_rate = Column(Float)
+    employee_count = Column(Integer, default=0)
+    local_material_procurement_10k = Column(Float, default=0.0)
+    remarks = Column(Text)
+    reported_by = Column(String(64))
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    project = relationship("Project", back_populates="capacity_reports")
+
+
+class CapacityFollowUp(Base):
+    __tablename__ = "capacity_follow_ups"
+
+    id = Column(Integer, primary_key=True, index=True)
+    project_id = Column(Integer, ForeignKey("projects.id"), nullable=False, index=True)
+    report_id = Column(Integer, ForeignKey("monthly_capacity_reports.id"), index=True)
+    title = Column(String(256), nullable=False)
+    description = Column(Text)
+    status = Column(SAEnum(FollowUpStatus), nullable=False, default=FollowUpStatus.PENDING, index=True)
+    priority = Column(SAEnum(FollowUpPriority), nullable=False, default=FollowUpPriority.MEDIUM)
+    gap_percentage = Column(Float)
+    responsible_person = Column(String(64))
+    deadline = Column(Date)
+    resolution = Column(Text)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    project = relationship("Project", back_populates="capacity_follow_ups")
+    report = relationship("MonthlyCapacityReport")

@@ -10,6 +10,8 @@ from .enums import (
     IntentStatus,
     MilestoneStatus,
     MilestoneType,
+    FollowUpStatus,
+    FollowUpPriority,
 )
 
 
@@ -159,6 +161,9 @@ class ProjectBase(BaseModel):
     expected_output_value_10k: Optional[float] = None
     expected_jobs: Optional[int] = None
     construction_cycle_months: Optional[int] = None
+    commissioned_date: Optional[date] = None
+    promised_monthly_capacity_tonnes: Optional[float] = None
+    expected_local_procurement_pct: Optional[float] = None
     park_id: int
     initiator_id: int
     background: Optional[str] = None
@@ -185,6 +190,9 @@ class ProjectUpdate(BaseModel):
     expected_output_value_10k: Optional[float] = None
     expected_jobs: Optional[int] = None
     construction_cycle_months: Optional[int] = None
+    commissioned_date: Optional[date] = None
+    promised_monthly_capacity_tonnes: Optional[float] = None
+    expected_local_procurement_pct: Optional[float] = None
     park_id: Optional[int] = None
     background: Optional[str] = None
     market_analysis: Optional[str] = None
@@ -219,6 +227,8 @@ class Project(ProjectBase):
     categories: List[ProjectCategory] = Field(default_factory=list)
     park: Optional[IndustrialPark] = None
     initiator: Optional[EntityListItem] = None
+    capacity_reports: List["MonthlyCapacityReport"] = Field(default_factory=list)
+    capacity_follow_ups: List["CapacityFollowUp"] = Field(default_factory=list)
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -452,3 +462,124 @@ class OverallStatistics(BaseModel):
     commission_rate: float
     parks: List[ParkStatistics]
     categories: List[CategoryStatistics]
+
+
+class MonthlyCapacityReportBase(BaseModel):
+    report_year: int
+    report_month: int
+    actual_output_tonnes: float = 0.0
+    capacity_utilization_rate: Optional[float] = None
+    employee_count: Optional[int] = 0
+    local_material_procurement_10k: Optional[float] = 0.0
+    remarks: Optional[str] = None
+    reported_by: Optional[str] = None
+
+
+class MonthlyCapacityReportCreate(MonthlyCapacityReportBase):
+    project_id: int
+
+
+class MonthlyCapacityReportUpdate(BaseModel):
+    actual_output_tonnes: Optional[float] = None
+    capacity_utilization_rate: Optional[float] = None
+    employee_count: Optional[int] = None
+    local_material_procurement_10k: Optional[float] = None
+    remarks: Optional[str] = None
+    reported_by: Optional[str] = None
+
+
+class MonthlyCapacityReport(MonthlyCapacityReportBase):
+    id: int
+    project_id: int
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CapacityFollowUpBase(BaseModel):
+    title: str
+    description: Optional[str] = None
+    status: FollowUpStatus = FollowUpStatus.PENDING
+    priority: FollowUpPriority = FollowUpPriority.MEDIUM
+    gap_percentage: Optional[float] = None
+    responsible_person: Optional[str] = None
+    deadline: Optional[date] = None
+    resolution: Optional[str] = None
+
+
+class CapacityFollowUpCreate(CapacityFollowUpBase):
+    project_id: int
+    report_id: Optional[int] = None
+
+
+class CapacityFollowUpUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    status: Optional[FollowUpStatus] = None
+    priority: Optional[FollowUpPriority] = None
+    gap_percentage: Optional[float] = None
+    responsible_person: Optional[str] = None
+    deadline: Optional[date] = None
+    resolution: Optional[str] = None
+
+
+class CapacityFollowUp(CapacityFollowUpBase):
+    id: int
+    project_id: int
+    report_id: Optional[int] = None
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CapacityCurvePoint(BaseModel):
+    period: str
+    year: int
+    month: int
+    promised_capacity_tonnes: float
+    actual_output_tonnes: float
+    utilization_rate: float
+
+
+class CapacityCurveResponse(BaseModel):
+    project_id: int
+    project_name: str
+    promised_monthly_capacity_tonnes: Optional[float]
+    curve: List[CapacityCurvePoint]
+
+
+class ParkCapacityStatistics(BaseModel):
+    park_id: int
+    park_name: str
+    park_type: ParkType
+    commissioned_projects: int
+    reporting_projects: int
+    total_promised_capacity_tonnes: float
+    total_actual_output_tonnes: float
+    average_utilization_rate: float
+    total_local_procurement_10k: float
+
+
+class CategoryCapacityStatistics(BaseModel):
+    category: ProcessingCategory
+    project_count: int
+    total_promised_capacity_tonnes: float
+    total_actual_output_tonnes: float
+    average_utilization_rate: float
+    total_local_procurement_10k: float
+
+
+class CapacityOverviewStatistics(BaseModel):
+    total_commissioned_projects: int
+    total_reporting_projects: int
+    total_promised_capacity_tonnes: float
+    total_actual_output_tonnes: float
+    overall_utilization_rate: float
+    total_local_procurement_10k: float
+    parks: List[ParkCapacityStatistics]
+    categories: List[CategoryCapacityStatistics]
+
+
+Project.model_rebuild()

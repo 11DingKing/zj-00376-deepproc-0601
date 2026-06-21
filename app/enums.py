@@ -60,3 +60,17 @@ class MilestoneType(str, Enum):
     EQUIPMENT_INSTALLATION = "设备安装"
     TRIAL_PRODUCTION = "试生产"
     OFFICIAL_PRODUCTION = "正式投产"
+
+
+class FollowUpStatus(str, Enum):
+    PENDING = "待跟进"
+    IN_PROGRESS = "跟进中"
+    RESOLVED = "已解决"
+    CLOSED = "已关闭"
+
+
+class FollowUpPriority(str, Enum):
+    LOW = "低"
+    MEDIUM = "中"
+    HIGH = "高"
+    URGENT = "紧急"
